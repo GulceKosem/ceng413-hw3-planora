@@ -1,7 +1,7 @@
 
 # CENG413 HW-3 – Planora Kubernetes Deployment
 
-Planora is a study planning application developed using Node.js,Express.js and Redis. In this homework, the existing HW-1 and HW-2 application was deployed and tested on Kubernetes using Killercoda.
+Planora is a study planning application developed using Node.js, Express.js and Redis. In this homework, the application previously developed in HW-1 and HW-2 was deployed and tested on Kubernetes using Killercoda.
 
 ## 1. How to Apply
 
@@ -20,6 +20,27 @@ kubectl get nodes
 
 Transfer the YAML files to the Kubernetes environment and
 navigate to the directory containing them.
+
+
+### Secret Configuration
+
+The submission ZIP includes a Secret file containing a demonstration
+password for testing purposes.
+
+For security reasons, `secret.yaml` is excluded from Git.
+If the project is cloned from GitHub, create the Secret
+before applying the Kubernetes manifests:
+
+```bash
+read -rs -p "Enter Redis password: " REDIS_PASSWORD
+echo
+kubectl create secret generic planora-secret \
+  --from-literal=REDIS_PASSWORD="$REDIS_PASSWORD"
+unset REDIS_PASSWORD
+```
+
+The password is not stored in Git or included in the container image.
+
 
 Validate the YAML files before deployment:
 
