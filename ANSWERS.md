@@ -23,3 +23,8 @@ When a container exceeds its assigned memory limit, the Linux kernel may termina
 If the container is terminated, Kubernetes may report the reason as `OOMKilled`. Since Deployments use the `Always` restart policy, the container is restarted.
 
 In my deployment, the Planora container has a memory limit of `256Mi`.
+
+
+## AI Assistant Usage
+
+I used ChatGPT to improve my understanding of Kubernetes, get guidance during the configuration process, and troubleshoot deployment issues. I also received assistance with drafting and reviewing my documentation and written answers, while performing the deployment and testing myself.
