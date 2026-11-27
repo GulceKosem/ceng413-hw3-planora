@@ -1,10 +1,15 @@
-
 const { createClient } = require("redis");
 
 const client = createClient({
+  password: process.env.REDIS_PASSWORD || undefined,
+
   socket: {
     host: process.env.REDIS_HOST || "localhost",
-    port: Number(process.env.REDIS_PORT || 6379)
+    port: Number(process.env.REDIS_PORT || 6379),
+
+    reconnectStrategy: (retries) => {
+      return Math.min(retries * 100, 3000);
+    }
   }
 });
 
@@ -18,4 +23,3 @@ async function connectRedis() {
 }
 
 module.exports = { client, connectRedis };
-

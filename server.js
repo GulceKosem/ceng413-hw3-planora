@@ -14,12 +14,36 @@ app.use(express.json());
 // Serve frontend
 app.use(express.static(path.join(__dirname, "src", "public")));
 
-// Health check endpoint
+// Liveness check endpoint
 app.get("/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     status: "ok",
     app: process.env.APP_NAME || "Planora"
   });
+});
+
+// Readiness check endpoint
+app.get("/health/ready", async (req, res) => {
+  try {
+    if (!client.isReady) {
+      return res.status(503).json({
+        status: "not ready",
+        redis: "disconnected"
+      });
+    }
+
+    await client.ping();
+
+    res.status(200).json({
+      status: "ready",
+      redis: "connected"
+    });
+  } catch (error) {
+    res.status(503).json({
+      status: "not ready",
+      redis: "unavailable"
+    });
+  }
 });
 
 // Application configuration
@@ -102,14 +126,14 @@ app.get("/api/saved-plans", async (req, res) => {
   }
 });
 
-// Start server after connecting to Redis
+// Start HTTP server independently of Redis
 async function startServer() {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Planora running at http://localhost:${PORT}`);
+  });
+
   try {
     await connectRedis();
-
-    app.listen(PORT, "0.0.0.0", () => {
-      console.log(`Planora running at http://localhost:${PORT}`);
-    });
   } catch (error) {
     console.error("Startup error:", error);
     process.exit(1);

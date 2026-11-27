@@ -1,10 +1,25 @@
 # Answers
 
-1. The app connects to Redis using the name `redis`. Docker Compose creates a shared network and uses DNS to let containers find each other by service name. The default `docker run` bridge network does not provide automatic name resolution, so the name `redis` will not work there. To use container names with `docker run`, both containers must be connected to the same user-defined bridge network.
+## 1. What is the difference between a readiness and a liveness probe?
 
-2. The app is stateless, while Redis is stateful and stores data in the `redis_data` volume. I tested data persistence by removing and restarting the containers. The saved plan remained after removing the app container and running `docker compose down`, followed by restarting the services. After running `docker compose down -v` and restarting, the saved-plans endpoint returned an empty list because the volume was deleted.
+A readiness probe checks if a container is ready to handle incoming requests. If the check fails, Kubernetes stops routing normal Service traffic to the Pod without restarting the container.
 
-3. A database password should come from a secure secret store or environment variable, not from source code. Committing it to Git leaves a copy in the repository history, even if you later delete it. A private repository can still be accessed by more people or accidentally exposed, so the password could be stolen. This project uses Redis and currently has no database password configured, so there is no password to protect in this setup.
+A liveness probe checks if the container is still working properly. If the check fails several times, Kubernetes restarts the container.
 
-## AI Assistant Usage
-I used an AI assistant to clarify how Docker Compose connects the app and Redis and how Redis data persists. I reviewed and adapted the explanations to make sure I understand the setup and can explain the `compose.yaml` configuration.
+In my application, the readiness probe checks the Redis connection, while the liveness probe only checks whether the Express server is running and responding. This prevents unnecessary container restarts when Redis is temporarily unavailable.
+
+## 2. Why is a Secret not the same as encryption?
+
+A Kubernetes Secret allows us to store sensitive information, such as passwords, separately from application code and container images.
+
+However, Secret values are Base64-encoded, which is a way of representing data rather than encrypting it. By default, Secrets are stored unencrypted in etcd unless encryption at rest is configured.
+
+Therefore, additional security measures, such as encryption at rest and RBAC, are needed to protect sensitive information and restrict access to Secrets.
+
+## 3. What happens when a container crosses its memory limit?
+
+When a container exceeds its assigned memory limit, the Linux kernel may terminate a process in the container using the Out-of-Memory (OOM) killer.
+
+If the container is terminated, Kubernetes may report the reason as `OOMKilled`. Since Deployments use the `Always` restart policy, the container is restarted.
+
+In my deployment, the Planora container has a memory limit of `256Mi`.

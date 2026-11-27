@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: planora-config
+data:
+  NODE_ENV: "production"
+  APP_NAME: "Planora"
+  PORT: "8080"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
